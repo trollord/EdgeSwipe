@@ -40,7 +40,7 @@ EdgeSwipe runs only while it is open. There is no login item. Quit it from the m
    - Or run `xattr -dr com.apple.quarantine /Applications/EdgeSwipe.app` in Terminal and open it again.
 4. When asked, allow EdgeSwipe in **System Settings → Privacy & Security → Accessibility**. It's needed for seeking and for keeping the pointer still while you swipe. Volume and brightness work without it.
 
-When you update to a new version, remove EdgeSwipe from the Accessibility list and add it again. macOS treats every unsigned build as a new app.
+From 1.1.1 on, every release is signed with the same certificate, so the Accessibility permission carries over when you update. If you're coming from 1.0.0 or 1.1.0, remove EdgeSwipe from the Accessibility list and add it again once.
 
 ## Requirements
 

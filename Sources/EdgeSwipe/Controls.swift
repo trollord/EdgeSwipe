@@ -147,12 +147,14 @@ enum KeyboardBrightness {
 enum KeyPoster {
     static let leftArrow: CGKeyCode = 0x7B
     static let rightArrow: CGKeyCode = 0x7C
+    static let marker: Int64 = 0x45_44_47_45
 
     static func tap(_ key: CGKeyCode) {
         let source = CGEventSource(stateID: .hidSystemState)
         for isDown in [true, false] {
             guard let event = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: isDown) else { continue }
             event.flags = [.maskNumericPad, .maskSecondaryFn]
+            event.setIntegerValueField(.eventSourceUserData, value: marker)
             event.post(tap: .cghidEventTap)
         }
     }

@@ -24,6 +24,7 @@ Put one finger in an edge strip of the trackpad and slide along that edge:
 | Bottom | left / right | Seek video back / forward         |
 
 - Normal trackpad use is untouched. A swipe only takes over after your finger moves a little along the edge's direction, so taps still click, two fingers still scroll, and swipes that start in the middle just move the pointer.
+- Palm rejection: an edge swipe can't start within 0.75s of a key press, and a contact that rests still in an edge strip is ignored, so palms brushing the trackpad while you type don't change anything.
 - In a corner, the direction you move decides: up/down in the top-right corner is volume, left/right is keyboard light.
 - The pointer stays still during an edge swipe, and a small overlay shows the current level.
 - Seeking sends ← / → arrow keys to the front app. That works in YouTube and most web players, Netflix in the browser and IINA. Players that use other keys (VLC, QuickTime) won't seek correctly.

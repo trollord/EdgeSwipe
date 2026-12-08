@@ -31,7 +31,7 @@ final class GestureEngine {
     private enum Phase {
         case idle
         case ignored
-        case tracking(id: Int32, startX: Float, startY: Float, candidates: Set<Zone>)
+        case tracking(id: Int32, startX: Float, startY: Float, startTime: TimeInterval, candidates: Set<Zone>)
         case active(id: Int32, zone: Zone, lastX: Float, lastY: Float)
     }
 
@@ -40,6 +40,8 @@ final class GestureEngine {
     var lockDistance: Float = 0.035
     var axisBias: Float = 1.3
     var aspectRatio: Float = 1.6
+    var restTimeout: TimeInterval = 0.8
+    var canStart: () -> Bool = { true }
 
     private var phase: Phase = .idle
 
@@ -80,18 +82,21 @@ final class GestureEngine {
         switch phase {
         case .idle:
             let candidates = layout.zones(at: touch.x, touch.y)
-            phase = candidates.isEmpty
+            phase = candidates.isEmpty || !canStart()
                 ? .ignored
-                : .tracking(id: touch.id, startX: touch.x, startY: touch.y, candidates: candidates)
+                : .tracking(id: touch.id, startX: touch.x, startY: touch.y, startTime: ProcessInfo.processInfo.systemUptime, candidates: candidates)
 
         case .ignored:
             return
 
-        case .tracking(let id, let startX, let startY, let candidates):
+        case .tracking(let id, let startX, let startY, let startTime, let candidates):
             guard touch.id == id else { phase = .ignored; return }
             let dx = (touch.x - startX) * aspectRatio
             let dy = touch.y - startY
-            guard hypot(dx, dy) >= lockDistance else { return }
+            guard hypot(dx, dy) >= lockDistance else {
+                if ProcessInfo.processInfo.systemUptime - startTime > restTimeout { phase = .ignored }
+                return
+            }
 
             let wanted: Set<Zone>
             if abs(dy) >= abs(dx) * axisBias {

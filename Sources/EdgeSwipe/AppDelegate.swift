@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, GestureEngineDelegate,
     private let verticalGain: Float = 1.25
     private let horizontalGain: Float = 1.0
     private let seekStep: Float = 0.06
+    private let typingCooldown: TimeInterval = 0.75
 
     private var isEnabled: Bool {
         get { defaults.object(forKey: "enabled") as? Bool ?? true }
@@ -24,6 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, GestureEngineDelegate,
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         engine.delegate = self
+        engine.canStart = { [weak self] in
+            guard let self else { return true }
+            return ProcessInfo.processInfo.systemUptime - self.cursorGuard.lastKeyPress > self.typingCooldown
+        }
         setUpStatusItem()
         requestAccessibility()
         multitouch = Multitouch()

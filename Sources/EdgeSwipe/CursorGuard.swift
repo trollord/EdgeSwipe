@@ -5,6 +5,7 @@ final class CursorGuard {
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var anchor: CGPoint?
+    private(set) var lastKeyPress: TimeInterval = 0
     var isPinned: Bool { anchor != nil }
 
     var isInstalled: Bool { tap != nil }
@@ -12,7 +13,7 @@ final class CursorGuard {
     @discardableResult
     func install() -> Bool {
         if tap != nil { return true }
-        let types: [CGEventType] = [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged]
+        let types: [CGEventType] = [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged, .keyDown]
         let mask = types.reduce(CGEventMask(0)) { $0 | (1 << CGEventMask($1.rawValue)) }
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         guard let tap = CGEvent.tapCreate(
@@ -52,6 +53,12 @@ final class CursorGuard {
     private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            return Unmanaged.passUnretained(event)
+        }
+        if type == .keyDown {
+            if event.getIntegerValueField(.eventSourceUserData) != KeyPoster.marker {
+                lastKeyPress = ProcessInfo.processInfo.systemUptime
+            }
             return Unmanaged.passUnretained(event)
         }
         if anchor != nil { return nil }

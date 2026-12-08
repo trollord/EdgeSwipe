@@ -62,6 +62,8 @@ cd EdgeSwipe
 ./build.sh           # build only, into build/EdgeSwipe.app
 ```
 
+Run `scripts/make-signing-cert.sh` once first. It creates a local self-signed "EdgeSwipe Signing" certificate, and every build is signed with it, so macOS keeps the Accessibility permission across rebuilds. Without it, builds are signed ad-hoc and you'll have to re-grant Accessibility after each one.
+
 Regenerate the app icon with `scripts/make-icon.sh`.
 
 ## How it works

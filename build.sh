@@ -3,6 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+IDENTITY="${SIGN_IDENTITY:-EdgeSwipe Signing}"
+if ! security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then
+  echo "Signing identity \"$IDENTITY\" not found, using ad-hoc signing (run scripts/make-signing-cert.sh to keep Accessibility across rebuilds)"
+  IDENTITY="-"
+fi
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 APP="$STAGE/EdgeSwipe.app"
@@ -19,7 +24,7 @@ lipo -create \
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 xattr -cr "$APP"
-codesign --force --sign - --identifier com.bytelights.edgeswipe "$APP"
+codesign --force --sign "$IDENTITY" --identifier com.bytelights.edgeswipe "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Built EdgeSwipe $VERSION ($(lipo -archs "$APP/Contents/MacOS/EdgeSwipe"))"
 

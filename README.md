@@ -77,3 +77,7 @@ Regenerate the app icon with `scripts/make-icon.sh`.
 Tuning lives in a few constants: zone sizes in `ZoneLayout` (`GestureEngine.swift`), and `verticalGain`, `horizontalGain` and `seekStep` in `AppDelegate.swift`.
 
 EdgeSwipe uses private Apple frameworks, so it can't ship on the Mac App Store and a future macOS update could break it.
+
+## License
+
+[MIT](LICENSE) © 2026 ByteLights
